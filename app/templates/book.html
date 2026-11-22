@@ -1,28 +1,73 @@
 {% extends "base.html" %}
-{% block title %}Book me for videography &ndash; {{ config.SITE_NAME }}{% endblock %}
-{% block description %}Gig and event videography in Byron Bay and the Northern Rivers: live music, bands, venues and festivals, with highlight clips and promo reels.{% endblock %}
+{% block title %}Book me: live production, video and promotion &ndash; {{ config.SITE_NAME }}{% endblock %}
+{% block description %}Kirk Buttermore, Byron Bay and the Northern Rivers: gig and event videography, reels and promotion, lighting, sound and multicamera production for bands, venues, promoters and event crews.{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>Book me for videography</h1>
-  <p>I film live music around Byron Bay and the Northern Rivers: gigs, bands, venues and events.
-     I cut highlight clips and promo reels you can use to promote your next show.</p>
+  <h1>Book me for live production, video and promotion</h1>
+  <p><strong>I automate the boring parts of putting on a great show.</strong></p>
+  <p>I'm Kirk Buttermore, based in Byron Bay and working across the Northern Rivers. I work with bands, venues,
+     promoters and event crews: filming the night, getting the word out beforehand, and helping the show itself run smoothly.</p>
 </section>
 
-<h2 class="section-title">Automated promotion</h2>
+<h2 class="section-title">What you can hire me for</h2>
+
 <div class="venue-box">
-  <p>I can automate the promotion too. If you've got a gig coming up, say in Yamba in December,
-     I can set up Instagram reels to go out every night for the 7 days before the gig, so your show stays
-     in front of people right up until the night.</p>
+  <h2 class="venue-box__title">Film and edit</h2>
+  <ul>
+    <li>Filming gigs and events, from a single venue night to a full festival.</li>
+    <li>Editing live performances and band promos.</li>
+    <li>Improving live-recorded audio so it sounds right on video.</li>
+  </ul>
+</div>
+
+<div class="venue-box">
+  <h2 class="venue-box__title">Promote the gig</h2>
+  <ul>
+    <li>Turning one performance into multiple reels.</li>
+    <li>Preparing captions and the right version for each platform.</li>
+    <li>Scheduling an approved run of posts around your gig. For example, if you've got a show in Yamba in December,
+        I can line up Instagram reels to go out every night for the 7 days before it, so you stay in front of people right up to the night.
+        You see and approve everything before it goes out.</li>
+  </ul>
+</div>
+
+<div class="venue-box">
+  <h2 class="venue-box__title">Live production and show control</h2>
+  <ul>
+    <li>DMX lighting and cue programming.</li>
+    <li>Sound and playback workflows.</li>
+    <li>Multicamera production.</li>
+  </ul>
+  <p>Where I can, I automate the repetitive parts so you and the crew can focus on the show. In practice that means
+     preparing repeatable cues so a lighting look comes back the same every time, organising footage across cameras
+     so editing starts from usable selects, and cutting down the repetitive exporting and publishing that eats up the days after a gig.</p>
+</div>
+
+<h2 class="section-title">Recent work</h2>
+<div class="venue-box">
+  <ul>
+    <li><strong>Pleasure Trigger:</strong> I edited and mixed a promo reel for the band.</li>
+    <li><strong>Marshall at The Rails:</strong> I built and queued five short promos for his gig, so the night had a run of
+        reels working for it.</li>
+    <li><strong>Earth Frequency:</strong> I prepared multicamera Resolve selects over a continuous DJ mix, so the edit could start from organised, synced angles.</li>
+  </ul>
+</div>
+
+<h2 class="section-title">In development</h2>
+<div class="venue-box">
+  <p>I'm also prototyping ATEM switching, robotic cameras and adaptive show control, where lighting, cameras and
+     playback respond to the show rather than being driven by hand. This is development work and not something I'm offering
+     as a finished service yet, but if you've got a show where you'd like to try it, I'm keen to talk.</p>
 </div>
 
 <div class="venue-box">
   <h2 class="venue-box__title">Get in touch</h2>
+  <p>Tell me the date, the venue, what you're putting on and what part of the job you want help with, and I'll get back to you.</p>
   <p>
     <a class="btn" href="tel:{{ phone_tel }}">Call {{ phone_display }}</a>
     <a class="btn" href="{{ mailto }}">Email me</a>
     <a class="btn btn--ghost" href="{{ instagram_url }}" rel="noopener" target="_blank">Instagram @{{ instagram_handle }}</a>
   </p>
-  <p class="muted">Phone: <a href="tel:{{ phone_tel }}">{{ phone_display }}</a>. Email: <a href="{{ mailto }}">{{ email }}</a>. Tell me the date, the venue or event, and what you need,
-     and I'll get back to you.</p>
+  <p class="muted">Phone: <a href="tel:{{ phone_tel }}">{{ phone_display }}</a>. Email: <a href="{{ mailto }}">{{ email }}</a>.</p>
 </div>
 {% endblock %}

@@ -12,7 +12,7 @@ PHONE_TEL = "+61436381461"
 
 @bp.get("/book-videography")
 def book_videography():
-    mailto = f"mailto:{CONTACT_EMAIL}?subject={quote('Videography booking')}"
+    mailto = f"mailto:{CONTACT_EMAIL}?subject={quote('Booking enquiry')}"
     return render_template(
         "book.html",
         mailto=mailto,
