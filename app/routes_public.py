@@ -190,7 +190,7 @@ def feed_xml():
         sql += " AND v.slug = ?"
         args.append(venue_slug)
         channel_title = f"{current_app.config['SITE_NAME']} - {v['name']}"
-    rows = db.execute(sql + " ORDER BY g.gig_date, g.start_time, g.title LIMIT 300", args).fetchall()
+    rows = db.execute(sql + " ORDER BY g.gig_date, g.start_time, g.title LIMIT 1000", args).fetchall()
 
     parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
