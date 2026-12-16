@@ -78,7 +78,12 @@ def test_smoke():
     gig = c.get("/gig/1").get_data(as_text=True)
     assert "yt-facade" in gig and "dQw4w9WgXcQ" in gig and "<p>Line one</p><p>Line two</p>" in gig
     assert "instagram.com/testvenue" in gig
-    assert c.get("/venue/test-venue").status_code == 200
+    venue_page = c.get("/venue/test-venue")
+    assert venue_page.status_code == 200
+    vhtml = venue_page.get_data(as_text=True)
+    assert 'href="/feed.xml?venue=test-venue">RSS</a>' in vhtml and 'href="/calendar.ics?venue=test-venue">Add to calendar</a>' in vhtml
+    assert "Test Band" in c.get("/feed.xml?venue=test-venue").get_data(as_text=True)
+    assert "SUMMARY:Test Band" in c.get("/calendar.ics?venue=test-venue").get_data(as_text=True)
     assert c.get("/gig/999").status_code == 404
 
     # edit + delete
