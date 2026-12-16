@@ -1,4 +1,6 @@
-from datetime import timedelta
+from datetime import date, datetime, timedelta, timezone
+from email.utils import format_datetime
+from xml.sax.saxutils import escape
 
 from flask import Blueprint, Response, abort, current_app, render_template, request, send_from_directory, url_for
 
@@ -149,6 +151,81 @@ def venue(slug):
         (row["id"], today),
     ).fetchall()
     return render_template("venue.html", venue=row, gigs=gigs, past=past)
+
+
+def _rfc822(stamp: str | None) -> str:
+    """SQLite 'YYYY-MM-DD HH:MM:SS' (UTC) -> RFC 822 date for RSS."""
+    try:
+        dt = datetime.strptime(stamp or "", "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+    except ValueError:
+        dt = datetime.now(timezone.utc)
+    return format_datetime(dt)
+
+
+def _nice_time(hhmm: str | None) -> str:
+    if not hhmm:
+        return ""
+    try:
+        h, m = (int(x) for x in hhmm.split(":")[:2])
+    except ValueError:
+        return ""
+    suffix = "am" if h < 12 else "pm"
+    return f"{h % 12 or 12}{'' if m == 0 else f':{m:02d}'}{suffix}"
+
+
+@bp.get("/feed.xml")
+def feed_xml():
+    """RSS 2.0 feed of upcoming gigs. Optional ?venue=<slug> limits it to one venue."""
+    db = get_db()
+    today = today_local().isoformat()
+    venue_slug = request.args.get("venue", "").strip().lower()
+    sql = f"SELECT {GIG_COLUMNS}, g.created_at, g.updated_at {GIG_FROM} WHERE g.gig_date >= ?"
+    args = [today]
+    channel_title = f"{current_app.config['SITE_NAME']} - upcoming gigs"
+    if venue_slug:
+        v = db.execute("SELECT name FROM venues WHERE slug = ?", (venue_slug,)).fetchone()
+        if v is None:
+            abort(404)
+        sql += " AND v.slug = ?"
+        args.append(venue_slug)
+        channel_title = f"{current_app.config['SITE_NAME']} - {v['name']}"
+    rows = db.execute(sql + " ORDER BY g.gig_date, g.start_time, g.title LIMIT 300", args).fetchall()
+
+    parts = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+        "<channel>",
+        f"<title>{escape(channel_title)}</title>",
+        f"<link>{escape(url_for('public.index', _external=True))}</link>",
+        "<description>Live music in Byron Bay and the Northern Rivers.</description>",
+        "<language>en-au</language>",
+        f"<lastBuildDate>{_rfc822(max((r['updated_at'] for r in rows), default=None))}</lastBuildDate>",
+        f'<atom:link href="{escape(request.url)}" rel="self" type="application/rss+xml"/>',
+    ]
+    for r in rows:
+        when = date.fromisoformat(r["gig_date"]).strftime("%a ") + str(int(r["gig_date"][8:10])) + date.fromisoformat(r["gig_date"]).strftime(" %b")
+        time_txt = _nice_time(r["start_time"])
+        headline = f"{r['title']} - {r['venue_name']}, {when}" + (f" {time_txt}" if time_txt else "")
+        details = [f"{r['venue_name']}, {r['town']}" if r["town"] else r["venue_name"], when + (f" {time_txt}" if time_txt else "")]
+        if r["price"]:
+            details.append(str(r["price"]))
+        body = " | ".join(details)
+        if r["description"]:
+            body += "\n\n" + r["description"]
+        link = url_for("public.gig", gig_id=r["id"], _external=True)
+        parts += [
+            "<item>",
+            f"<title>{escape(headline)}</title>",
+            f"<link>{escape(link)}</link>",
+            f'<guid isPermaLink="true">{escape(link)}</guid>',
+            f"<pubDate>{_rfc822(r['created_at'])}</pubDate>",
+            f"<description>{escape(body)}</description>",
+            "</item>",
+        ]
+    parts += ["</channel>", "</rss>"]
+    resp = Response("\n".join(parts), mimetype="application/rss+xml")
+    resp.headers["Cache-Control"] = "public, max-age=300"
+    return resp
 
 
 @bp.get("/uploads/<path:filename>")

@@ -24,6 +24,10 @@ def test_smoke():
     assert c.get("/").status_code == 200
     assert c.get("/venues").status_code == 200
     assert c.get("/healthz").json == {"ok": True}
+    feed = c.get("/feed.xml")
+    assert feed.status_code == 200 and feed.mimetype == "application/rss+xml"
+    assert "<rss" in feed.get_data(as_text=True)
+    assert c.get("/feed.xml?venue=no-such-venue").status_code == 404
     assert c.get("/nope").status_code == 404
 
     # support page: hidden when no links are configured, shown once one is set
