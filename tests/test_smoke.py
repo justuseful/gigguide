@@ -28,6 +28,10 @@ def test_smoke():
     assert feed.status_code == 200 and feed.mimetype == "application/rss+xml"
     assert "<rss" in feed.get_data(as_text=True)
     assert c.get("/feed.xml?venue=no-such-venue").status_code == 404
+    ics = c.get("/calendar.ics")
+    assert ics.status_code == 200 and ics.mimetype == "text/calendar"
+    assert ics.get_data(as_text=True).startswith("BEGIN:VCALENDAR")
+    assert c.get("/calendar.ics?venue=no-such-venue").status_code == 404
     assert c.get("/nope").status_code == 404
 
     # support page: hidden when no links are configured, shown once one is set

@@ -1,6 +1,7 @@
 from datetime import date, datetime, timedelta, timezone
 from email.utils import format_datetime
 from xml.sax.saxutils import escape
+from zoneinfo import ZoneInfo
 
 from flask import Blueprint, Response, abort, current_app, render_template, request, send_from_directory, url_for
 
@@ -224,6 +225,92 @@ def feed_xml():
         ]
     parts += ["</channel>", "</rss>"]
     resp = Response("\n".join(parts), mimetype="application/rss+xml")
+    resp.headers["Cache-Control"] = "public, max-age=300"
+    return resp
+
+
+def _ics_text(value: str) -> str:
+    return (value or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r\n", "\n").replace("\n", "\\n")
+
+
+def _ics_fold(line: str) -> list[str]:
+    """Fold a content line to at most 75 octets per RFC 5545 (never splitting a UTF-8 character)."""
+    out, cur, size = [], "", 0
+    for ch in line:
+        n = len(ch.encode("utf-8"))
+        if size + n > (75 if not out else 74):
+            out.append(cur)
+            cur, size = "", 0
+        cur += ch
+        size += n
+    out.append(cur)
+    return [out[0]] + [" " + x for x in out[1:]]
+
+
+@bp.get("/calendar.ics")
+def calendar_ics():
+    """iCalendar feed of upcoming gigs for Google/Apple Calendar. Optional ?venue=<slug>."""
+    db = get_db()
+    today = today_local().isoformat()
+    venue_slug = request.args.get("venue", "").strip().lower()
+    sql = f"SELECT {GIG_COLUMNS}, g.updated_at {GIG_FROM} WHERE g.gig_date >= ?"
+    args = [today]
+    cal_name = f"{current_app.config['SITE_NAME']} gigs"
+    if venue_slug:
+        v = db.execute("SELECT name FROM venues WHERE slug = ?", (venue_slug,)).fetchone()
+        if v is None:
+            abort(404)
+        sql += " AND v.slug = ?"
+        args.append(venue_slug)
+        cal_name = f"{current_app.config['SITE_NAME']} - {v['name']}"
+    rows = db.execute(sql + " ORDER BY g.gig_date, g.start_time, g.title LIMIT 500", args).fetchall()
+
+    tz = ZoneInfo(current_app.config["TIMEZONE"])
+    host = request.host.split(":")[0]
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//The Bunj//Gig guide//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        f"X-WR-CALNAME:{_ics_text(cal_name)}",
+        "X-WR-CALDESC:Live music in Byron Bay and the Northern Rivers",
+        f"X-WR-TIMEZONE:{current_app.config['TIMEZONE']}",
+        "REFRESH-INTERVAL;VALUE=DURATION:PT6H",
+        "X-PUBLISHED-TTL:PT6H",
+    ]
+    for r in rows:
+        try:
+            day = date.fromisoformat(r["gig_date"])
+        except ValueError:
+            continue
+        try:
+            h, m = (int(x) for x in (r["start_time"] or "").split(":")[:2])
+            start = datetime(day.year, day.month, day.day, h, m, tzinfo=tz).astimezone(timezone.utc)
+            dtstart = f"DTSTART:{start:%Y%m%dT%H%M%SZ}"
+        except ValueError:
+            dtstart = f"DTSTART;VALUE=DATE:{day:%Y%m%d}"
+        try:
+            stamp = datetime.strptime(r["updated_at"] or "", "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            stamp = datetime.now(timezone.utc)
+        place = ", ".join(x for x in (r["venue_name"], r["venue_address"], r["town"]) if x)
+        desc = " | ".join(x for x in (str(r["price"]) if r["price"] else "", r["description"] or "") if x)
+        lines += [
+            "BEGIN:VEVENT",
+            f"UID:gig-{r['id']}@{host}",
+            f"DTSTAMP:{stamp:%Y%m%dT%H%M%SZ}",
+            dtstart,
+            f"SUMMARY:{_ics_text(r['title'])}",
+            f"LOCATION:{_ics_text(place)}",
+            f"URL:{url_for('public.gig', gig_id=r['id'], _external=True)}",
+        ]
+        if desc:
+            lines.append(f"DESCRIPTION:{_ics_text(desc)}")
+        lines.append("END:VEVENT")
+    lines.append("END:VCALENDAR")
+    body = "\r\n".join(folded for line in lines for folded in _ics_fold(line)) + "\r\n"
+    resp = Response(body, mimetype="text/calendar")
     resp.headers["Cache-Control"] = "public, max-age=300"
     return resp
 

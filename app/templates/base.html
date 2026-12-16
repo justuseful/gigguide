@@ -20,6 +20,7 @@
   <link rel="icon" type="image/png" href="{{ static_url('favicon-32.png') }}" sizes="32x32">
   <link rel="apple-touch-icon" href="{{ static_url('apple-touch-icon.png') }}">
   <link rel="alternate" type="application/rss+xml" title="{{ config.SITE_NAME }} - upcoming gigs" href="{{ url_for('public.feed_xml') }}">
+  <link rel="alternate" type="text/calendar" title="{{ config.SITE_NAME }} - calendar" href="{{ url_for('public.calendar_ics') }}">
   <link rel="manifest" href="{{ static_url('site.webmanifest') }}">
   <link rel="stylesheet" href="{{ static_url('style.css') }}">
 </head>
