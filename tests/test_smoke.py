@@ -23,6 +23,8 @@ def test_smoke():
 
     assert c.get("/").status_code == 200
     assert c.get("/venues").status_code == 200
+    home = c.get("/").get_data(as_text=True)
+    assert 'href="/feed.xml">RSS</a>' in home and 'href="/calendar.ics">Add to calendar</a>' in home
     assert c.get("/healthz").json == {"ok": True}
     feed = c.get("/feed.xml")
     assert feed.status_code == 200 and feed.mimetype == "application/rss+xml"
