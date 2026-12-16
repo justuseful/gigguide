@@ -32,6 +32,8 @@ def test_smoke():
     assert ics.status_code == 200 and ics.mimetype == "text/calendar"
     assert ics.get_data(as_text=True).startswith("BEGIN:VCALENDAR")
     assert c.get("/calendar.ics?venue=no-such-venue").status_code == 404
+    home = c.get("/").get_data(as_text=True)
+    assert 'href="/feed.xml"' in home and "webcal://localhost/calendar.ics" in home
     assert c.get("/nope").status_code == 404
 
     # support page: hidden when no links are configured, shown once one is set

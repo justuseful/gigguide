@@ -305,6 +305,7 @@ th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(
 
 .site-footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2rem 1rem; }
 .site-footer__sponsors { margin: 0.4rem 0 0; }
+.site-footer__subscribe { margin: 0.4rem 0 0; }
 
 /* Stories */
 .story-card { background: var(--card); border: 2px solid var(--fg); border-radius: var(--radius); box-shadow: 4px 4px 0 var(--fg); overflow: hidden; }

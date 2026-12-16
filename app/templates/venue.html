@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import gig_card %}
+{% from "_macros.html" import gig_card, subscribe_links %}
 {% block title %}{{ venue.name }} &ndash; {{ config.SITE_NAME }}{% endblock %}
 {% block description %}Upcoming live music at {{ venue.name }}, {{ venue.town }}.{% endblock %}
 {% block content %}
@@ -16,6 +16,7 @@
 {% endif %}
 
 <h2 class="section-title">Upcoming gigs</h2>
+<p>Subscribe to {{ venue.name }}: {{ subscribe_links(venue.slug) }}</p>
 {% if gigs %}
 <div class="card-grid">{% for g in gigs %}{{ gig_card(g, show_date=True) }}{% endfor %}</div>
 {% else %}

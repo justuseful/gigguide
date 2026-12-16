@@ -47,6 +47,8 @@
   </main>
   <footer class="site-footer">
     {{ config.SITE_NAME }} &middot; {{ config.SITE_TAGLINE }}
+    {% from "_macros.html" import subscribe_links %}
+    <p class="site-footer__subscribe">Subscribe to all gigs: {{ subscribe_links() }}</p>
     {% if active_sponsors %}
     <p class="site-footer__sponsors">Supported by {% for s in active_sponsors %}{% if not loop.first %}, {% endif %}<a href="{{ s.url }}" rel="noopener sponsored" target="_blank">{{ s.name }}</a>{% endfor %}</p>
     {% endif %}
