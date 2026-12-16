@@ -6,22 +6,23 @@ A gig guide for Byron Bay and the Northern Rivers: Flask + SQLite, in `app/`. Th
 
 When I send a chalkboard photo, flyer or pasted list, add the gigs through the site's HTTP API. No SSH or database access is needed.
 
-**Token:** environment variable `BUNJ_TOKEN`. Use it only in the `Authorization` header to `https://thebunj.com`. Never print it, save it or commit it. If it is not set, stop and tell me: the session needs a cloud environment that defines `BUNJ_TOKEN` and allows `thebunj.com`, and a new session is needed after changing it.
+**Token:** you do not need one. The cloud environment holds it as a network secret for `thebunj.com`, which adds the `Authorization` header to your requests for you. So send requests without that header, and never ask me to paste a token into the chat.
 
 **Check access first:**
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $BUNJ_TOKEN" \
-  "https://thebunj.com/api/automation/untagged-performers?limit=1"
+curl -s -o /dev/null -w "%{http_code}\n" "https://thebunj.com/api/automation/untagged-performers?limit=1"
 ```
 
-200 means ready. 401 means the token is wrong. Anything else means the network setting or the site is the problem: tell me and stop.
+200 means ready. 401 means the network secret is missing or wrong: it needs allowed website `thebunj.com`, header `Authorization`, prefix `Bearer`, then a new session. Anything else means the network setting or the site is the problem: tell me and stop.
+
+Only if the environment variable `BUNJ_TOKEN` is set (the older setup), add `-H "Authorization: Bearer $BUNJ_TOKEN"` to each request, send it only to `https://thebunj.com`, and never print or save it.
 
 **Add a gig:**
 
 ```bash
 curl -s -X POST https://thebunj.com/api/automation/gigs \
-  -H "Authorization: Bearer $BUNJ_TOKEN" -H "Content-Type: application/json" \
+  -H "Content-Type: application/json" \
   -d '{"venue_slug":"railway-friendly-bar","title":"Act name","gig_date":"YYYY-MM-DD"}'
 ```
 
